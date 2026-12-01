@@ -37,10 +37,10 @@ The dashboard is at `https://localhost:8443/dashboard`.
 Pin a version rather than `latest` so a deployment does not move underneath you:
 
 ```bash
-docker pull philterd/phield:1.0.0
+docker pull philterd/phield:1.1.0
 ```
 
-Each release also publishes per-architecture tags (`1.0.0-amd64`, `1.0.0-arm64`). Use the plain tag unless you need a specific architecture.
+Each release also publishes per-architecture tags (`1.1.0-amd64`, `1.1.0-arm64`). Use the plain tag unless you need a specific architecture.
 
 Without `PHIELD_MONGO_URI`, the container keeps everything in memory and loses it on restart. Point it at MongoDB to persist:
 

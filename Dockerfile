@@ -7,7 +7,7 @@ ARG TARGETOS=linux
 ARG TARGETARCH
 
 # The version the binary reports. build-image.sh passes the release version.
-ARG VERSION=1.0.0
+ARG VERSION=1.1.0
 
 WORKDIR /app
 

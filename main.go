@@ -41,7 +41,7 @@ import (
 // link time, which is what build-image.sh and the Makefile do:
 //
 //	go build -ldflags "-X main.version=1.2.3"
-var version = "1.0.0"
+var version = "1.1.0"
 
 func main() {
 	showVersion := flag.Bool("version", false, "print the version and exit")

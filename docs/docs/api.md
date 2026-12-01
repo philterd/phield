@@ -236,7 +236,7 @@ curl -k https://localhost:8443/health
 ```json
 {
   "status": "UP",
-  "applicationVersion": "1.0.0"
+  "applicationVersion": "1.1.0"
 }
 ```
 
@@ -245,7 +245,7 @@ When the storage cannot be reached, the response is `503 Service Unavailable` wi
 ```json
 {
   "status": "DOWN",
-  "applicationVersion": "1.0.0",
+  "applicationVersion": "1.1.0",
   "storage": "unreachable"
 }
 ```

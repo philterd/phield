@@ -101,9 +101,9 @@ func NewConsumer(opts Options, processor IngestProcessor) (*Consumer, error) {
 			Dialer:   dialer,
 			MinBytes: 10e3, // 10KB
 			MaxBytes: 10e6, // 10MB
-			// The group reader retries connection and authentication failures
-			// internally rather than returning them from ReadMessage, so
-			// without this a wrong password or certificate fails silently.
+			// The group reader returns a connection or authentication failure
+			// from ReadMessage only after several attempts, so log each one as
+			// it happens.
 			ErrorLogger: kafka.LoggerFunc(func(msg string, args ...interface{}) {
 				log.Printf("Kafka: "+msg, args...)
 			}),
@@ -118,9 +118,8 @@ func NewConsumer(opts Options, processor IngestProcessor) (*Consumer, error) {
 const checkTimeout = 15 * time.Second
 
 // CheckConnection connects to the brokers in turn until one accepts a TLS
-// handshake, SASL authentication, and a request. The group reader retries
-// failures indefinitely, so this reports a misconfiguration once, plainly, on
-// start.
+// handshake, SASL authentication, and a request, so a misconfiguration is
+// reported once, plainly, as soon as Phield starts.
 func (c *Consumer) CheckConnection(ctx context.Context) error {
 	var errs []error
 	for _, broker := range c.brokers {
