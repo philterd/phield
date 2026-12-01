@@ -44,14 +44,16 @@ Other SASL mechanisms, including GSSAPI (Kerberos), OAUTHBEARER, and AWS IAM aut
 
 ## Message Format
 
-The Kafka consumer expects JSON messages in the same format as the `/ingest` API endpoint.
+The Kafka consumer expects JSON messages in the same format as the [`/ingest` API endpoint](api.md#ingest-pii-counts), which describes each field.
 
 Example message:
 
 ```json
 {
-  "source_id": "server-01",
   "timestamp": "2026-04-24T14:34:00Z",
+  "source_id": "server-01",
+  "organization": "default",
+  "context": "default",
   "pii_types": {
     "credit-card": 5,
     "email": 12,
