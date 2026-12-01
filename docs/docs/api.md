@@ -134,7 +134,7 @@ PHIELD_URL=http://localhost:8080 CONTEXT=billing-app ./simulate_data.sh
 
 **Endpoint**: `POST /replay`
 
-Re-runs trend detection over historical counts with a different threshold or sensitivity, which is how to tune a setting before applying it. Replay reports the breaches that the test setting would have produced. It does not send notifications to Slack or PagerDuty, does not record the breaches it reports, and does not read or change the stored baselines: each series is rebuilt from the counts in the window.
+Re-runs trend detection over historical counts with a different threshold or sensitivity, which is how to tune a setting before applying it. Replay reports the breaches that the test setting would have produced. It does not send notifications to Slack or PagerDuty, does not record the breaches it reports, and does not read or change the stored baselines: each series is rebuilt from the counts in the window. See [how replay differs from live detection](trend_methods.md#how-replay-differs-from-live-detection).
 
 **Payload**:
 

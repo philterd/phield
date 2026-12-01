@@ -1,6 +1,6 @@
 # Notification Channels
 
-Phield supports notifying external systems when a trend breach is detected. A trend breach occurs when the count of a specific PII type for a source exceeds the established moving average by a configurable threshold.
+Phield supports notifying external systems when a trend breach is detected. A trend breach occurs when a count for a specific PII type from a source rises above its baseline by more than the configured threshold or sensitivity. See [Trend Detection Methods](trend_methods.md).
 
 ## Supported Channels
 

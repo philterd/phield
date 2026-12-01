@@ -6,7 +6,7 @@ Phield is configured via environment variables.
 |----------|-------------|---------|
 | `PHIELD_MONGO_URI` | MongoDB connection URI (including DB name). If not provided, in-memory storage is used. | `""` |
 | `PHIELD_ALERT_THRESHOLD` | Threshold for trend breach (0.2 = 20% spike) | `0.2` |
-| `PHIELD_WINDOW_SIZE` | Window size in hours for moving average | `24` |
+| `PHIELD_WINDOW_SIZE` | Window, in hours, of the average that `percentage_delta` compares each count with. Not used by `z_score`. See [Trend Detection Methods](trend_methods.md). | `24` |
 | `PHIELD_TREND_METHOD` | Method used for trend detection ([`percentage_delta`, `z_score`](trend_methods.md)) | `percentage_delta` |
 | `PHIELD_SENSITIVITY` | Z-Score sensitivity for the `z_score` method | `3.0` |
 | `PHIELD_WARMUP_COUNT` | Minimum data points before firing adaptive alerts | `20` |
