@@ -129,6 +129,29 @@ func TestLoad(t *testing.T) {
 		}
 	})
 
+	t.Run("Kafka TLS and SASL", func(t *testing.T) {
+		if cfg := Load(); cfg.KafkaTLSEnabled || cfg.KafkaSASLMechanism != "" {
+			t.Errorf("expected Kafka TLS and SASL off by default, got TLS=%t SASL=%q", cfg.KafkaTLSEnabled, cfg.KafkaSASLMechanism)
+		}
+
+		t.Setenv("PHIELD_KAFKA_TLS_ENABLED", "true")
+		t.Setenv("PHIELD_KAFKA_TLS_CA_FILE", "/certs/ca.pem")
+		t.Setenv("PHIELD_KAFKA_TLS_CERT_FILE", "/certs/client.pem")
+		t.Setenv("PHIELD_KAFKA_TLS_KEY_FILE", "/certs/client-key.pem")
+		t.Setenv("PHIELD_KAFKA_SASL_MECHANISM", "SCRAM-SHA-512")
+		t.Setenv("PHIELD_KAFKA_SASL_USERNAME", "phield")
+		t.Setenv("PHIELD_KAFKA_SASL_PASSWORD", "s3cret")
+
+		cfg := Load()
+		if !cfg.KafkaTLSEnabled || cfg.KafkaTLSCAFile != "/certs/ca.pem" ||
+			cfg.KafkaTLSCertFile != "/certs/client.pem" || cfg.KafkaTLSKeyFile != "/certs/client-key.pem" {
+			t.Errorf("unexpected Kafka TLS settings: %+v", cfg)
+		}
+		if cfg.KafkaSASLMechanism != "SCRAM-SHA-512" || cfg.KafkaSASLUsername != "phield" || cfg.KafkaSASLPassword != "s3cret" {
+			t.Errorf("unexpected Kafka SASL settings: %q %q", cfg.KafkaSASLMechanism, cfg.KafkaSASLUsername)
+		}
+	})
+
 	t.Run("Invalid float/int values use fallback", func(t *testing.T) {
 		os.Setenv("PHIELD_ALERT_THRESHOLD", "invalid")
 		os.Setenv("PHIELD_WINDOW_SIZE", "invalid")

@@ -21,6 +21,13 @@ Phield is configured via environment variables.
 | `PHIELD_KAFKA_BROKERS` | Comma-separated list of Kafka brokers. If provided, Kafka consumption is enabled. | `""` |
 | `PHIELD_KAFKA_TOPIC` | Kafka topic to consume PII counts from. | `phield-pii-counts` |
 | `PHIELD_KAFKA_GROUP_ID` | Kafka consumer group ID. | `phield` |
+| `PHIELD_KAFKA_TLS_ENABLED` | Connect to the Kafka brokers over TLS. See [Kafka security](kafka.md#security). | `false` |
+| `PHIELD_KAFKA_TLS_CA_FILE` | PEM CA certificates used to verify the Kafka brokers. If not set, the system roots are used. | `""` |
+| `PHIELD_KAFKA_TLS_CERT_FILE` | PEM client certificate for the Kafka brokers. | `""` |
+| `PHIELD_KAFKA_TLS_KEY_FILE` | PEM private key for the Kafka client certificate. | `""` |
+| `PHIELD_KAFKA_SASL_MECHANISM` | Kafka SASL mechanism: `PLAIN`, `SCRAM-SHA-256`, or `SCRAM-SHA-512`. If not set, SASL is disabled. | `""` |
+| `PHIELD_KAFKA_SASL_USERNAME` | Kafka SASL username. Never logged. | `""` |
+| `PHIELD_KAFKA_SASL_PASSWORD` | Kafka SASL password. Never logged. | `""` |
 | `PHIELD_DASHBOARD_ENABLED` | Enable the built-in web [dashboard](dashboard.md). | `true` |
 | `PHIELD_METRICS_RETENTION_DAYS` | Days to keep `/ingest` latency samples in MongoDB. `0` keeps them indefinitely. Applied on start. | `7` |
 | `PHIELD_READ_TIMEOUT_SECONDS` | Time a client has to send a request. `0` is unlimited. | `15` |

@@ -4,6 +4,14 @@ All notable changes to Phield are recorded here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Phield follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Ingestion
+
+- The Kafka consumer can connect over TLS, with an optional CA file and client certificate, and authenticate with SASL `PLAIN`, `SCRAM-SHA-256`, or `SCRAM-SHA-512`. Inconsistent settings stop Phield on start rather than falling back to plaintext.
+- Kafka connection and authentication errors are logged. They were previously retried silently.
+- On start, Phield checks that it can connect and authenticate to the Kafka brokers, and logs a warning naming the cause if it cannot.
+
 ## 1.0.0
 
 Initial release.

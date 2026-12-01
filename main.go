@@ -119,7 +119,22 @@ func main() {
 	// Setup Kafka Consumer
 	var kafkaConsumer *kafka.Consumer
 	if cfg.KafkaBrokers != "" {
-		kafkaConsumer = kafka.NewConsumer(cfg.KafkaBrokers, cfg.KafkaTopic, cfg.KafkaGroupID, a)
+		var err error
+		kafkaConsumer, err = kafka.NewConsumer(kafka.Options{
+			Brokers:       cfg.KafkaBrokers,
+			Topic:         cfg.KafkaTopic,
+			GroupID:       cfg.KafkaGroupID,
+			TLSEnabled:    cfg.KafkaTLSEnabled,
+			TLSCAFile:     cfg.KafkaTLSCAFile,
+			TLSCertFile:   cfg.KafkaTLSCertFile,
+			TLSKeyFile:    cfg.KafkaTLSKeyFile,
+			SASLMechanism: cfg.KafkaSASLMechanism,
+			SASLUsername:  cfg.KafkaSASLUsername,
+			SASLPassword:  cfg.KafkaSASLPassword,
+		}, a)
+		if err != nil {
+			log.Fatalf("Failed to configure Kafka consumer: %v", err)
+		}
 		go kafkaConsumer.Start(context.Background())
 	}
 

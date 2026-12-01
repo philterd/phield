@@ -179,7 +179,10 @@ func TestConsumer_Close(t *testing.T) {
 
 func TestNewConsumer(t *testing.T) {
 	processor := &mockIngestProcessor{}
-	consumer := NewConsumer("localhost:9092", "test-topic", "test-group", processor)
+	consumer, err := NewConsumer(Options{Brokers: "localhost:9092", Topic: "test-topic", GroupID: "test-group"}, processor)
+	if err != nil {
+		t.Fatalf("NewConsumer: %v", err)
+	}
 
 	if consumer == nil {
 		t.Fatal("expected consumer to be non-nil")

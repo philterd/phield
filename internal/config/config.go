@@ -40,7 +40,21 @@ type Config struct {
 	KafkaBrokers        string
 	KafkaTopic          string
 	KafkaGroupID        string
-	DashboardEnabled    bool
+
+	// Kafka TLS. The CA file verifies the brokers; the cert and key files are
+	// a client certificate for brokers that require one.
+	KafkaTLSEnabled  bool
+	KafkaTLSCAFile   string
+	KafkaTLSCertFile string
+	KafkaTLSKeyFile  string
+
+	// KafkaSASLMechanism is PLAIN, SCRAM-SHA-256, or SCRAM-SHA-512. Empty
+	// disables SASL.
+	KafkaSASLMechanism string
+	KafkaSASLUsername  string
+	KafkaSASLPassword  string
+
+	DashboardEnabled bool
 	// MetricsRetentionDays is how long /ingest latency samples are kept. Zero
 	// keeps them forever.
 	MetricsRetentionDays int
@@ -93,7 +107,17 @@ func Load() *Config {
 		KafkaBrokers:        getEnv("PHIELD_KAFKA_BROKERS", ""),
 		KafkaTopic:          getEnv("PHIELD_KAFKA_TOPIC", "phield-pii-counts"),
 		KafkaGroupID:        getEnv("PHIELD_KAFKA_GROUP_ID", "phield"),
-		DashboardEnabled:    getEnvAsBool("PHIELD_DASHBOARD_ENABLED", true),
+
+		KafkaTLSEnabled:  getEnvAsBool("PHIELD_KAFKA_TLS_ENABLED", false),
+		KafkaTLSCAFile:   getEnv("PHIELD_KAFKA_TLS_CA_FILE", ""),
+		KafkaTLSCertFile: getEnv("PHIELD_KAFKA_TLS_CERT_FILE", ""),
+		KafkaTLSKeyFile:  getEnv("PHIELD_KAFKA_TLS_KEY_FILE", ""),
+
+		KafkaSASLMechanism: getEnv("PHIELD_KAFKA_SASL_MECHANISM", ""),
+		KafkaSASLUsername:  getEnv("PHIELD_KAFKA_SASL_USERNAME", ""),
+		KafkaSASLPassword:  getEnv("PHIELD_KAFKA_SASL_PASSWORD", ""),
+
+		DashboardEnabled: getEnvAsBool("PHIELD_DASHBOARD_ENABLED", true),
 
 		MetricsRetentionDays: getEnvAsInt("PHIELD_METRICS_RETENTION_DAYS", 7),
 

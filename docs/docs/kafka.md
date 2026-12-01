@@ -11,6 +11,36 @@ To enable Kafka ingestion, you must provide the list of Kafka brokers. Other set
 | `PHIELD_KAFKA_BROKERS` | Comma-separated list of Kafka brokers (e.g., `localhost:9092`). If provided, Kafka consumption is enabled. | `""` |
 | `PHIELD_KAFKA_TOPIC` | Kafka topic to consume PII counts from. | `phield-pii-counts` |
 | `PHIELD_KAFKA_GROUP_ID` | Kafka consumer group ID. | `phield` |
+| `PHIELD_KAFKA_TLS_ENABLED` | Connect to the brokers over TLS. | `false` |
+| `PHIELD_KAFKA_TLS_CA_FILE` | PEM file of CA certificates used to verify the brokers. If not set, the system roots are used. | `""` |
+| `PHIELD_KAFKA_TLS_CERT_FILE` | PEM client certificate, for brokers that require one. Set with `PHIELD_KAFKA_TLS_KEY_FILE`. | `""` |
+| `PHIELD_KAFKA_TLS_KEY_FILE` | PEM private key for the client certificate. | `""` |
+| `PHIELD_KAFKA_SASL_MECHANISM` | SASL mechanism: `PLAIN`, `SCRAM-SHA-256`, or `SCRAM-SHA-512`. If not set, SASL is disabled. | `""` |
+| `PHIELD_KAFKA_SASL_USERNAME` | SASL username. Required when a mechanism is set. | `""` |
+| `PHIELD_KAFKA_SASL_PASSWORD` | SASL password. Required when a mechanism is set. | `""` |
+
+## Security
+
+TLS and SASL are configured independently, so Phield can connect to plaintext, `SSL`, `SASL_PLAINTEXT`, and `SASL_SSL` listeners. Confluent Cloud, and Amazon MSK with SCRAM authentication, use `SASL_SSL`.
+
+For example, to connect with SCRAM-SHA-512 over TLS to brokers whose certificates are signed by a private CA:
+
+```bash
+PHIELD_KAFKA_BROKERS=broker-1.example.com:9096,broker-2.example.com:9096
+PHIELD_KAFKA_TLS_ENABLED=true
+PHIELD_KAFKA_TLS_CA_FILE=/etc/phield/kafka-ca.pem
+PHIELD_KAFKA_SASL_MECHANISM=SCRAM-SHA-512
+PHIELD_KAFKA_SASL_USERNAME=phield
+PHIELD_KAFKA_SASL_PASSWORD=<password>
+```
+
+Phield checks these settings on start and exits with an error if they are inconsistent: an unsupported mechanism, a mechanism without a username or password, a client certificate without its key, or certificate files set while `PHIELD_KAFKA_TLS_ENABLED` is not `true`. It does not fall back to a plaintext connection.
+
+On start, Phield connects to the brokers once, completing the TLS handshake, SASL authentication, and a request, and logs whether that succeeded. A failed check is logged as a warning naming the cause, such as `tls: bad certificate` for a missing or rejected client certificate, or `SASL Authentication Failed`. It does not stop Phield, since the brokers may be briefly unavailable, and the consumer keeps retrying. If a broker closes the connection without giving a reason, the warning suggests checking the client certificate settings.
+
+Authentication failures are also logged while consuming. The SASL username and password are never logged. SASL without TLS sends the credentials (in the clear for `PLAIN`) and the counts unencrypted, and Phield logs a warning when it is configured that way.
+
+Other SASL mechanisms, including GSSAPI (Kerberos), OAUTHBEARER, and AWS IAM authentication for Amazon MSK, are not supported.
 
 ## Message Format
 
@@ -20,9 +50,9 @@ Example message:
 
 ```json
 {
-  "sourceId": "server-01",
+  "source_id": "server-01",
   "timestamp": "2026-04-24T14:34:00Z",
-  "piiCounts": {
+  "pii_types": {
     "credit-card": 5,
     "email": 12,
     "ssn": 1,
@@ -40,7 +70,7 @@ When `PHIELD_KAFKA_BROKERS` is set, Phield starts a background consumer that lis
 3. Trend analysis is performed for each PII type.
 4. If a trend breach is detected, notifications are sent via the configured channels.
 
-`PHIELD_API_KEY` does not apply to Kafka messages. Use Kafka's own authentication to control who can write to the topic.
+`PHIELD_API_KEY` does not apply to Kafka messages. Use the broker's authentication and ACLs, described under [Security](#security), to control who can write to the topic.
 
 ## Delivery
 
