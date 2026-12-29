@@ -117,6 +117,8 @@ PHIELD_URL=http://localhost:8080 ITERATIONS=100 ./simulate_data.sh
 
 `build-image.sh` loads each architecture under its own tag (`1.1.0-amd64`, `1.1.0-arm64`), so both are available locally to run and test. `push-image.sh` pushes those two tags and joins them into the `1.1.0` tag that users pull. It builds nothing, so what is published is what was built and tested.
 
+Before pushing, `push-image.sh` scans both images with [Trivy](https://trivy.dev), which must be installed. It stops if either has a high or critical vulnerability with a fix available, or if the version is already published. Set `SKIP_SCAN=1` to push without the scan, or `OVERWRITE=1` to replace a published version. Record an exception in `.trivyignore`. `latest` and `-SNAPSHOT` tags can always be replaced.
+
 Set `ARCHES` to build a single architecture:
 
 ```bash
